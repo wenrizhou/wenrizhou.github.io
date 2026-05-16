@@ -2,25 +2,329 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <title>Xinhang Liu - Technical Notes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xinhang Liu - Personal Site</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-light: #eff6ff;
+      --accent-1: #6366f1;
+      --accent-2: #8b5cf6;
+      --accent-3: #16a34a;
+      --accent-4: #ea580c;
+      --radius: 8px;
+      --max-width: 720px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Language Switcher */
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 8px 24px;
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      gap: 10px;
+    }
+    .lang-bar a {
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .lang-bar a:hover { color: var(--text); }
+    .lang-bar a.active { color: var(--primary); font-weight: 600; }
+    .lang-bar .sep { color: #cbd5e1; }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+    }
+    .nav-brand { font-size: 18px; font-weight: 700; color: var(--text); }
+    .nav-links { display: flex; gap: 20px; font-size: 14px; }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+    /* Sections */
+    section { padding: 48px 24px; }
+    section.alt { background: var(--bg-alt); }
+    .section-inner { max-width: var(--max-width); margin: 0 auto; }
+
+    .section-title { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .section-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 28px; }
+
+    /* Intro */
+    .intro { padding-top: 56px; }
+    .intro-content { display: flex; align-items: flex-start; gap: 28px; }
+    .intro-photo {
+      width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
+      flex-shrink: 0; border: 3px solid var(--border);
+    }
+    .intro-text h1 { font-size: 30px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+    .intro-text .tagline { font-size: 15px; color: #475569; margin-bottom: 10px; }
+    .intro-text .bio { font-size: 14px; color: var(--text-secondary); line-height: 1.8; }
+    .intro-text .bio-en { font-size: 14px; color: var(--text-muted); line-height: 1.8; font-style: italic; margin-top: 6px; }
+    .intro-links { display: flex; gap: 16px; margin-top: 20px; }
+    .intro-links a { font-size: 13px; color: var(--primary); text-decoration: none; }
+
+    html[lang="en"] .zh { display: none; }
+    html[lang="zh-CN"] .en-inline { display: none; }
+
+    /* Projects */
+    .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .project-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .project-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .project-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .project-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
+    .project-tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .project-tags .tag {
+      font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    }
+    .tag-py { background: #eff6ff; color: #3b82f6; }
+    .tag-eval { background: #f0fdf4; color: #16a34a; }
+    .tag-agent { background: #fff7ed; color: #ea580c; }
+    .project-gh { font-size: 12px; color: var(--text-muted); margin-left: auto; text-decoration: none; }
+    .project-gh:hover { color: var(--primary); }
+
+    /* Notes */
+    .note-item {
+      display: flex; align-items: baseline; gap: 16px; padding: 14px 16px;
+      background: #fff; border-radius: 0 var(--radius) var(--radius) 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .note-item + .note-item { margin-top: 8px; }
+    .note-date { font-size: 12px; color: var(--text-muted); white-space: nowrap; min-width: 64px; }
+    .note-item h4 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .note-item p { font-size: 13px; color: var(--text-secondary); }
+    .note-border-1 { border-left: 3px solid var(--primary); }
+    .note-border-2 { border-left: 3px solid var(--accent-1); }
+    .note-border-3 { border-left: 3px solid var(--accent-2); }
+
+    /* About */
+    .about-text { font-size: 14px; color: var(--text-secondary); line-height: 1.8; }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 20px 24px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .intro-content { flex-direction: column; align-items: center; text-align: center; }
+      .intro-links { justify-content: center; }
+      .project-grid { grid-template-columns: 1fr; }
+      nav { padding: 12px 16px; }
+      .nav-links { gap: 14px; }
+      section { padding: 36px 16px; }
+      .intro { padding-top: 40px; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Xinhang Liu</h1>
 
-  <p>Model Evaluation Engineer Intern | LLM Evaluation | Agent Benchmark</p>
+  <!-- Language Switcher -->
+  <div class="lang-bar">
+    <a class="lang-zh active" onclick="switchLang('zh-CN')">中文</a>
+    <span class="sep">|</span>
+    <a class="lang-en" onclick="switchLang('en')">English</a>
+  </div>
 
-  <h2>Technical Notes</h2>
-  <ul>
-    <li>BFCL v4 Evaluation Notes</li>
-    <li>SWE-bench Study Notes</li>
-    <li>EvalScope Engineering Notes</li>
-    <li>vLLM / SGLang Deployment Notes</li>
-  </ul>
+  <!-- Navigation -->
+  <nav>
+    <span class="nav-brand">Xinhang Liu</span>
+    <div class="nav-links">
+      <a href="#projects" data-i18n="nav-projects">项目</a>
+      <a href="#notes" data-i18n="nav-notes">笔记</a>
+      <a href="#about" data-i18n="nav-about">关于</a>
+    </div>
+  </nav>
 
-  <h2>About</h2>
-  <p>
-    This website records my learning notes and engineering practices in LLM evaluation,
-    benchmark integration, and agent-related data construction.
-  </p>
+  <!-- Intro -->
+  <section class="intro alt">
+    <div class="section-inner">
+      <div class="intro-content">
+        <img class="intro-photo" src="photo.jpg" alt="Xinhang Liu">
+        <div class="intro-text">
+          <h1>Xinhang Liu</h1>
+          <p class="tagline">Model Evaluation Engineer Intern &middot; LLM Evaluation &middot; Agent Benchmark</p>
+          <p class="bio zh">
+            你好！我是一名模型评估工程师实习生，目前专注于 LLM 评估、Agent Benchmark
+            和评估基础设施建设。在这里我记录自己的学习笔记和工程实践，希望能帮助到同样探索这个领域的同学。
+            我认为好的评估是 AI 系统优化的基石，致力于构建可靠、可复现的评估体系。
+          </p>
+          <p class="bio en-inline">
+            Hi! I'm an LLM evaluation engineer intern, currently focused on LLM evaluation,
+            Agent Benchmark, and eval infrastructure. I share my learning notes and
+            engineering practices here. I believe good evaluation is the foundation of AI system optimization.
+          </p>
+        </div>
+      </div>
+      <div class="intro-links">
+        <a href="mailto:liuxinhang@example.com">📧 Email</a>
+        <a href="https://github.com/wenrizhou" target="_blank">🐙 GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <div class="section-inner">
+      <h2 class="section-title">🚀 <span data-i18n="projects-title">项目</span></h2>
+      <p class="section-subtitle"><span data-i18n="projects-subtitle">Projects</span></p>
+      <div class="project-grid">
+        <div class="project-card">
+          <h3>EvalScope</h3>
+          <p data-i18n="proj1-desc">LLM 评估框架，支持多维度模型评测与自动化 Benchmark 集成。</p>
+          <div class="project-tags">
+            <span class="tag tag-py">Python</span>
+            <span class="tag tag-eval">LLM Eval</span>
+            <a class="project-gh" href="#">↗ GitHub</a>
+          </div>
+        </div>
+        <div class="project-card">
+          <h3>Agent-Bench</h3>
+          <p data-i18n="proj2-desc">Agent 评测基准构建工具，支持多环境任务自动化测试。</p>
+          <div class="project-tags">
+            <span class="tag tag-py">Python</span>
+            <span class="tag tag-agent">Agent</span>
+            <a class="project-gh" href="#">↗ GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notes -->
+  <section id="notes" class="alt">
+    <div class="section-inner">
+      <h2 class="section-title">📝 <span data-i18n="notes-title">笔记</span></h2>
+      <p class="section-subtitle"><span data-i18n="notes-subtitle">Notes</span></p>
+      <div class="note-item note-border-1">
+        <span class="note-date">2024-12</span>
+        <div>
+          <h4>BFCL v4 Evaluation Notes</h4>
+          <p data-i18n="note1-desc">BFCL v4 函数调用评估实践与总结</p>
+        </div>
+      </div>
+      <div class="note-item note-border-2">
+        <span class="note-date">2024-11</span>
+        <div>
+          <h4>SWE-bench Study Notes</h4>
+          <p data-i18n="note2-desc">SWE-bench 评测基准深入分析与研究</p>
+        </div>
+      </div>
+      <div class="note-item note-border-3">
+        <span class="note-date">2024-10</span>
+        <div>
+          <h4>EvalScope Engineering Notes</h4>
+          <p data-i18n="note3-desc">EvalScope 评估框架工程化实践记录</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="section-inner">
+      <h2 class="section-title">🙋 <span data-i18n="about-title">关于</span></h2>
+      <p class="about-text zh">
+        Model Evaluation Engineer Intern，目前在 LLM 评估与 Agent 评测领域积累经验。
+        技术栈覆盖 Python、vLLM/SGLang、Benchmark 集成与自动化评测流水线搭建。
+      </p>
+      <p class="about-text en-inline">
+        Model Evaluation Engineer Intern, gaining experience in LLM evaluation and Agent benchmarking.
+        Tech stack includes Python, vLLM/SGLang, benchmark integration, and automated evaluation pipelines.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>© 2024 Xinhang Liu</footer>
+
+  <script>
+    const i18n = {
+      'zh-CN': {
+        'nav-projects': '项目',
+        'nav-notes': '笔记',
+        'nav-about': '关于',
+        'projects-title': '项目',
+        'projects-subtitle': 'Projects',
+        'proj1-desc': 'LLM 评估框架，支持多维度模型评测与自动化 Benchmark 集成。',
+        'proj2-desc': 'Agent 评测基准构建工具，支持多环境任务自动化测试。',
+        'notes-title': '笔记',
+        'notes-subtitle': 'Notes',
+        'note1-desc': 'BFCL v4 函数调用评估实践与总结',
+        'note2-desc': 'SWE-bench 评测基准深入分析与研究',
+        'note3-desc': 'EvalScope 评估框架工程化实践记录',
+        'about-title': '关于'
+      },
+      'en': {
+        'nav-projects': 'Projects',
+        'nav-notes': 'Notes',
+        'nav-about': 'About',
+        'projects-title': 'Projects',
+        'projects-subtitle': '',
+        'proj1-desc': 'LLM evaluation framework supporting multi-dimensional model evaluation and automated benchmark integration.',
+        'proj2-desc': 'Agent benchmark construction toolkit supporting multi-environment task automation.',
+        'notes-title': 'Notes',
+        'notes-subtitle': '',
+        'note1-desc': 'Practical evaluation and summary of BFCL v4 function calling benchmark.',
+        'note2-desc': 'In-depth analysis and research on SWE-bench evaluation benchmark.',
+        'note3-desc': 'Engineering practice notes on the EvalScope evaluation framework.',
+        'about-title': 'About'
+      }
+    };
+
+    function switchLang(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('.lang-zh, .lang-en').forEach(a => a.classList.remove('active'));
+      document.querySelector(lang === 'zh-CN' ? '.lang-zh' : '.lang-en').classList.add('active');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang] && i18n[lang][key] !== undefined) {
+          el.textContent = i18n[lang][key];
+        }
+      });
+    }
+
+  </script>
 </body>
 </html>
